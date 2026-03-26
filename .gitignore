@@ -1,0 +1,7 @@
+.heart_secrets
+__pycache__/
+*.pyc
+uvicorn.out.log
+uvicorn.err.log
+static/generated/
+项目代码.zip

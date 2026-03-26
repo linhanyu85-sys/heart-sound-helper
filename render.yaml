@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: heart-sound-helper
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: HEART_GENERATED_DIR
+        value: /tmp/heart_generated

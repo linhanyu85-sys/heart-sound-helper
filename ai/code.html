@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>心音分析</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b7cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                    },
+                    fontFamily: {
+                        "display": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+<header class="flex items-center bg-background-light dark:bg-background-dark p-4 justify-between border-b border-primary/10">
+<button class="text-slate-900 dark:text-slate-100 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">心音分析</h2>
+</header>
+<main class="flex-1 flex flex-col items-center px-6 pt-10 pb-12 max-w-2xl mx-auto w-full">
+<div class="relative flex items-center justify-center mb-8">
+<div class="size-48 rounded-full border-4 border-primary/10 flex items-center justify-center relative">
+<svg class="absolute inset-0 size-full -rotate-90" viewbox="0 0 100 100">
+<circle class="text-primary" cx="50" cy="50" fill="transparent" r="46" stroke="currentColor" stroke-dasharray="210" stroke-dashoffset="70" stroke-linecap="round" stroke-width="4"></circle>
+</svg>
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-primary text-5xl mb-1">graphic_eq</span>
+<span class="text-3xl font-bold text-slate-900 dark:text-slate-100">65%</span>
+</div>
+</div>
+<div class="absolute -bottom-2 px-4 py-1 bg-primary text-white text-xs font-bold rounded-full tracking-wider uppercase">处理中</div>
+</div>
+<h3 class="text-slate-900 dark:text-slate-100 tracking-tight text-2xl font-bold leading-tight text-center mb-2">AI 模型正在分析声波...</h3>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-normal text-center mb-10 max-w-sm">我们的神经网络正在过滤噪音，并识别心音记录中的律动异常。</p>
+<div class="w-full bg-white dark:bg-slate-800/50 border border-primary/10 rounded-xl p-6 shadow-sm">
+<div class="flex items-center justify-between mb-6">
+<div>
+<p class="text-slate-500 dark:text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">实时采集</p>
+<p class="text-slate-900 dark:text-slate-100 text-2xl font-bold">72 <span class="text-sm font-medium text-slate-400">BPM</span></p>
+</div>
+<div class="flex items-center gap-2 bg-green-500/10 text-green-600 dark:text-green-400 px-3 py-1 rounded-full text-xs font-bold"><span class="material-symbols-outlined text-sm">trending_up</span>稳定</div>
+</div>
+<div class="relative h-40 w-full mb-4">
+<svg fill="none" height="148" preserveaspectratio="none" viewbox="-3 0 478 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25V149H326.769H0V109Z" fill="url(#waveform-gradient)"></path>
+<path d="M0 109C18.1538 109 18.1538 21 36.3077 21C54.4615 21 54.4615 41 72.6154 41C90.7692 41 90.7692 93 108.923 93C127.077 93 127.077 33 145.231 33C163.385 33 163.385 101 181.538 101C199.692 101 199.692 61 217.846 61C236 61 236 45 254.154 45C272.308 45 272.308 121 290.462 121C308.615 121 308.615 149 326.769 149C344.923 149 344.923 1 363.077 1C381.231 1 381.231 81 399.385 81C417.538 81 417.538 129 435.692 129C453.846 129 453.846 25 472 25" stroke="#2b7cee" stroke-linecap="round" stroke-width="3"></path>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="waveform-gradient" x1="236" x2="236" y1="1" y2="149">
+<stop stop-color="#2b7cee" stop-opacity="0.2"></stop>
+<stop offset="1" stop-color="#2b7cee" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="flex justify-between border-t border-primary/5 pt-4">
+<span class="text-slate-400 text-[11px] font-bold tracking-widest uppercase">0.0s</span>
+<span class="text-slate-400 text-[11px] font-bold tracking-widest uppercase">1.5s</span>
+<span class="text-slate-400 text-[11px] font-bold tracking-widest uppercase">3.0s</span>
+<span class="text-slate-400 text-[11px] font-bold tracking-widest uppercase">4.5s</span>
+<span class="text-slate-400 text-[11px] font-bold tracking-widest uppercase">6.0s</span>
+</div>
+</div>
+<div class="mt-8 grid grid-cols-2 gap-4 w-full">
+<div class="bg-white dark:bg-slate-800/50 p-4 rounded-xl border border-primary/10">
+<p class="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">信号质量</p>
+<div class="flex items-center gap-2">
+<div class="flex gap-0.5">
+<div class="h-4 w-1 bg-primary rounded-full"></div>
+<div class="h-4 w-1 bg-primary rounded-full"></div>
+<div class="h-4 w-1 bg-primary rounded-full"></div>
+<div class="h-4 w-1 bg-primary/20 rounded-full"></div>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">高</span>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-800/50 p-4 rounded-xl border border-primary/10">
+<p class="text-slate-500 dark:text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1">噪音水平</p>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-sm text-primary">volume_down</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">8 dB</span>
+</div>
+</div>
+</div>
+<div class="mt-12 flex flex-col items-center">
+<div class="flex gap-1.5 mb-4">
+<div class="size-2 bg-primary rounded-full opacity-100"></div>
+<div class="size-2 bg-primary rounded-full opacity-60"></div>
+<div class="size-2 bg-primary rounded-full opacity-30"></div>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm italic">请保持安静，正常呼吸...</p>
+</div>
+</main>
+<footer class="p-6 mt-auto">
+<button class="w-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold py-4 rounded-xl hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors">取消分析</button>
+</footer>
+</div>
+</body></html>

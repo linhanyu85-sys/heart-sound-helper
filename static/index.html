@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心音健康检测</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script type="module" src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#2376f3",
+            primaryDark: "#1a57b6",
+            softBlue: "#eef5ff",
+            card: "rgba(255,255,255,0.82)"
+          },
+          boxShadow: {
+            glass: "0 12px 28px rgba(36, 68, 120, 0.14)",
+            soft: "0 8px 18px rgba(44, 76, 134, 0.12)"
+          },
+          fontFamily: {
+            ui: ["Noto Sans SC", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans SC", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(45, 118, 243, 0.18), transparent 34%),
+        radial-gradient(circle at 90% 16%, rgba(109, 194, 255, 0.20), transparent 28%),
+        linear-gradient(180deg, #eff5ff 0%, #f7faff 100%);
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(16px);
+    }
+    .view-enter {
+      animation: viewIn .28s ease;
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .typing-dot {
+      animation: blink 1.2s infinite ease-in-out;
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #2c67d6;
+    }
+    .typing-dot:nth-child(2) { animation-delay: .15s; }
+    .typing-dot:nth-child(3) { animation-delay: .3s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: .2; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-3px); }
+    }
+  </style>
+</head>
+<body class="text-slate-900">
+  <div class="max-w-md mx-auto min-h-screen pb-24 relative">
+    <header class="sticky top-0 z-30 px-4 py-3 glass shadow-glass flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-white shadow-soft flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined">favorite</span>
+        </div>
+        <div>
+          <h1 class="font-semibold text-lg tracking-tight">心音健康检测</h1>
+          <p id="statusChip" class="text-xs text-slate-500">系统已就绪</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="goHomeBtn" class="w-9 h-9 rounded-xl bg-white/90 shadow-soft flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">home</span>
+        </button>
+        <button id="goChatBtn" class="w-9 h-9 rounded-xl bg-white/90 shadow-soft flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">chat</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainRoot" class="relative px-4 pt-4 space-y-4">
+      <button id="mascot" class="absolute top-3 right-3 z-40 select-none bg-white/92 border border-white rounded-full shadow-glass w-14 h-14 flex items-center justify-center" aria-label="打开健康小助手对话">
+        <div id="mascotAnimHost" class="pointer-events-none relative w-10 h-10">
+          <span id="mascotFallback" class="absolute inset-0 flex items-center justify-center text-xl leading-none">🐶</span>
+          <dotlottie-player
+            id="mascotLottie"
+            src="/static/curious-dog.lottie"
+            background="transparent"
+            speed="1"
+            loop
+            autoplay
+            class="absolute inset-0"
+            style="width:40px;height:40px;pointer-events:none;"
+          ></dotlottie-player>
+        </div>
+      </button>
+
+      <section id="homeView" class="view-enter space-y-4">
+        <div class="glass rounded-3xl p-5 shadow-glass">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-semibold leading-tight">心音健康小助手</h2>
+            </div>
+            <span class="material-symbols-outlined text-primary text-4xl">ecg_heart</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-4">
+            <button id="startDetectBtn" class="rounded-2xl py-3.5 text-white font-semibold bg-gradient-to-r from-primary to-[#4b8eff] shadow-soft">
+              开始检测
+            </button>
+            <button id="startChatBtn" class="rounded-2xl py-3.5 font-semibold bg-white border border-blue-100 shadow-soft text-primary">
+              进入问答
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="glass rounded-2xl p-3 shadow-glass">
+            <p class="text-xs text-slate-500">最近结果</p>
+            <p id="lastResultLabel" class="text-lg font-semibold mt-1">暂无</p>
+          </div>
+          <div class="glass rounded-2xl p-3 shadow-glass">
+            <p class="text-xs text-slate-500">历史数量</p>
+            <p id="recordCountLabel" class="text-lg font-semibold mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold">最近记录</h3>
+            <button id="clearHistoryBtn" class="text-sm text-primary font-medium">清空</button>
+          </div>
+          <div id="historyList" class="mt-3 space-y-2"></div>
+        </div>
+      </section>
+
+      <section id="recordView" class="hidden view-enter space-y-4">
+        <div class="glass rounded-3xl p-4 shadow-glass">
+          <h2 class="text-xl font-semibold">采集心音</h2>
+          <p class="text-sm text-slate-600 mt-1">录音或上传音频后即可分析。</p>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass border border-blue-100">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary mt-0.5">info</span>
+            <div>
+              <h3 class="font-semibold text-slate-900">上传前提示</h3>
+              <p class="text-sm text-slate-700 mt-1">
+                请将收音设备放在<b>图中 M 处（二尖瓣区）</b>，并保持环境安静，建议连续录制 5-10 秒。
+              </p>
+            </div>
+          </div>
+          <img src="/static/mitral-tip.png" alt="二尖瓣区放置示意图" class="mt-3 rounded-xl border border-blue-100 shadow-soft w-full object-cover">
+          <div class="mt-2 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">
+            重点：开始录音前，请先将收音设备放在示意图 <b>M 处（二尖瓣区）</b>。
+          </div>
+          <p class="mt-2 text-xs text-slate-500">图例提示：M 为二尖瓣区（推荐采集点）。</p>
+        </div>
+
+        <div class="glass rounded-3xl p-5 shadow-glass text-center">
+          <div class="mx-auto w-36 h-36 relative">
+            <div class="absolute inset-0 rounded-full bg-primary/15 animate-pulse"></div>
+            <div class="absolute inset-6 rounded-full bg-gradient-to-br from-primary to-[#4e9bff] flex items-center justify-center shadow-soft">
+              <span class="material-symbols-outlined text-white text-4xl">mic</span>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-3">
+            <button id="recordBtn" class="w-full rounded-2xl py-3.5 font-semibold text-white bg-primary shadow-soft">
+              开始录音
+            </button>
+            <button id="stopBtn" class="w-full rounded-2xl py-3.5 font-semibold border border-slate-200 bg-white hidden">
+              停止录音
+            </button>
+
+            <label class="flex items-center justify-between rounded-2xl px-4 py-3 border border-slate-200 bg-white">
+              高灵敏模式
+              <input id="sensitiveToggle" type="checkbox" class="h-5 w-5 rounded border-slate-300 text-primary focus:ring-primary">
+            </label>
+
+            <label class="block w-full rounded-2xl py-3.5 font-semibold border border-slate-200 bg-white cursor-pointer">
+              上传音频/视频文件
+              <input id="fileInput" type="file" accept="audio/*,video/*" class="hidden">
+            </label>
+
+            <button id="clearSelectedBtn" class="w-full rounded-2xl py-3 border border-slate-200 bg-white">
+              删除已选文件
+            </button>
+            <audio id="audioPreview" controls class="w-full hidden"></audio>
+
+            <button id="analyzeBtn" class="w-full rounded-2xl py-3.5 font-semibold text-white bg-slate-300" disabled>
+              开始分析
+            </button>
+            <button id="backHomeBtn" class="w-full rounded-2xl py-3 text-primary font-medium">
+              返回首页
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="analyzingView" class="hidden view-enter">
+        <div class="glass rounded-3xl p-8 text-center shadow-glass">
+          <div class="mx-auto w-36 h-36 rounded-full border-8 border-primary/20 flex items-center justify-center">
+            <div>
+              <span class="material-symbols-outlined text-primary text-5xl">graph_3</span>
+              <p id="progressText" class="text-3xl font-semibold">0%</p>
+            </div>
+          </div>
+          <h3 class="text-2xl font-semibold mt-6">正在分析</h3>
+          <p class="text-slate-600 mt-2">正在提取特征、生成频谱图并同步健康小助手解读。</p>
+        </div>
+      </section>
+
+      <section id="resultView" class="hidden view-enter space-y-4">
+        <div class="glass rounded-3xl p-5 shadow-glass text-center">
+          <div class="w-16 h-16 rounded-2xl mx-auto bg-white shadow-soft flex items-center justify-center">
+            <span id="resultIcon" class="material-symbols-outlined text-primary text-4xl">favorite</span>
+          </div>
+          <h2 id="resultTitle" class="text-3xl font-semibold mt-3">分析结果</h2>
+          <p id="resultConfidence" class="inline-flex mt-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold">
+            置信度 0%
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="glass rounded-2xl p-3 shadow-glass">
+            <p class="text-xs text-slate-500">BPM</p>
+            <p id="metricBpm" class="text-lg font-semibold">0</p>
+          </div>
+          <div class="glass rounded-2xl p-3 shadow-glass">
+            <p class="text-xs text-slate-500">时长</p>
+            <p id="metricDuration" class="text-lg font-semibold">0s</p>
+          </div>
+          <div class="glass rounded-2xl p-3 shadow-glass">
+            <p class="text-xs text-slate-500">质量</p>
+            <p id="metricQuality" class="text-lg font-semibold">低</p>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-semibold">频谱图</h4>
+            <button id="openSpectrogramBtn" class="text-primary text-sm font-medium">点开查看</button>
+          </div>
+          <img id="spectrogramImg" class="w-full h-56 object-contain rounded-xl border border-slate-200 bg-slate-900/80" alt="频谱图">
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <h4 class="font-semibold mb-2">健康小助手解读</h4>
+          <p id="aiSummary" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">暂无</p>
+          <p id="fusionNote" class="text-xs text-amber-700 mt-2"></p>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <h4 class="font-semibold mb-2">健康小助手复核</h4>
+          <p id="llmAssistLabel" class="text-sm font-medium text-slate-800">建议类别：暂无</p>
+          <p id="llmAssistReason" class="text-sm text-slate-700 leading-relaxed mt-1">判断依据：暂无</p>
+          <p id="llmAssistAdvice" class="text-sm text-slate-700 leading-relaxed mt-1">建议：暂无</p>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <h4 class="font-semibold mb-2">详细发现</h4>
+          <div id="findingsList" class="space-y-2"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-4 shadow-glass">
+          <h4 class="font-semibold mb-2">后续建议</h4>
+          <div id="recommendationList" class="space-y-1 text-sm text-slate-700"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button id="resultGoChatBtn" class="rounded-2xl py-3.5 font-semibold border border-blue-200 bg-white text-primary">
+            问健康小助手
+          </button>
+          <button id="newCheckBtn" class="rounded-2xl py-3.5 text-white font-semibold bg-gradient-to-r from-primary to-[#4b8eff] shadow-soft">
+            再次检测
+          </button>
+        </div>
+      </section>
+
+      <section id="chatView" class="hidden view-enter space-y-4">
+        <div class="glass rounded-3xl p-4 shadow-glass">
+          <h2 class="text-xl font-semibold">健康小助手对话</h2>
+          <p class="text-sm text-slate-600 mt-1">你可以直接提问检测结果、采集方法、复测建议等。</p>
+        </div>
+
+        <div class="glass rounded-2xl p-3 shadow-glass">
+          <div id="chatMessages" class="h-[52vh] overflow-y-auto space-y-3 p-1"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-3 shadow-glass space-y-2">
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button class="quick-question shrink-0 rounded-xl px-3 py-1.5 text-xs bg-blue-50 text-primary">为什么建议复查？</button>
+            <button class="quick-question shrink-0 rounded-xl px-3 py-1.5 text-xs bg-blue-50 text-primary">如何放置收音设备？</button>
+            <button class="quick-question shrink-0 rounded-xl px-3 py-1.5 text-xs bg-blue-50 text-primary">多久复测一次？</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="chatInput" type="text" maxlength="800" placeholder="输入你的问题..." class="flex-1 rounded-xl border-slate-200">
+            <button id="chatSendBtn" class="rounded-xl px-4 bg-primary text-white font-medium">发送</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="imageDialog" class="rounded-2xl p-0 border-none bg-transparent backdrop:bg-black/60">
+    <img id="dialogImage" alt="放大图" class="max-w-[92vw] max-h-[85vh] rounded-2xl border border-white/30 shadow-glass">
+  </dialog>
+
+  <script>
+    const views = {
+      home: document.getElementById("homeView"),
+      record: document.getElementById("recordView"),
+      analyzing: document.getElementById("analyzingView"),
+      result: document.getElementById("resultView"),
+      chat: document.getElementById("chatView")
+    };
+
+    const statusChip = document.getElementById("statusChip");
+    const recordBtn = document.getElementById("recordBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const fileInput = document.getElementById("fileInput");
+    const clearSelectedBtn = document.getElementById("clearSelectedBtn");
+    const audioPreview = document.getElementById("audioPreview");
+    const spectrogramImg = document.getElementById("spectrogramImg");
+    const sensitiveToggle = document.getElementById("sensitiveToggle");
+    const historyList = document.getElementById("historyList");
+    const lastResultLabel = document.getElementById("lastResultLabel");
+    const recordCountLabel = document.getElementById("recordCountLabel");
+    const progressText = document.getElementById("progressText");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
+    const mascotLottie = document.getElementById("mascotLottie");
+    const mascotFallback = document.getElementById("mascotFallback");
+    const mainRoot = document.getElementById("mainRoot");
+
+    let mediaRecorder = null;
+    let chunks = [];
+    let selectedBlob = null;
+    let selectedFileName = "heart_sound.webm";
+    let currentResult = null;
+    let chatSending = false;
+
+    function showView(name) {
+      Object.values(views).forEach(v => v.classList.add("hidden"));
+      views[name].classList.remove("hidden");
+    }
+
+    function qualityText(score) {
+      if (score >= 0.75) return "高";
+      if (score >= 0.55) return "中";
+      return "低";
+    }
+
+    const assistLabelMap = {
+      N: "心律正常",
+      MVP: "二尖瓣脱垂倾向",
+      MS: "二尖瓣狭窄倾向",
+      MR: "二尖瓣反流倾向",
+      AS: "主动脉瓣狭窄倾向",
+      UNCERTAIN: "暂不确定"
+    };
+
+    function assistLabelText(code) {
+      const k = String(code || "").trim().toUpperCase();
+      return assistLabelMap[k] || "暂不确定";
+    }
+
+    function sanitizeText(t) {
+      if (!t) return "";
+      return String(t)
+        .replace(/```[a-zA-Z]*\s*/g, "")
+        .replace(/```/g, "")
+        .replace(/`([^`]*)`/g, "$1")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/^\s*[#>*-]+\s*/gm, "")
+        .replace(/^\s*\d+\s*[\.\)\-、:：]\s*/gm, "")
+        .replace(/\|/g, " ")
+        .replace(/\b(qwen[\w.-]*|kimi[\w.-]*|moonshot[\w.-]*)\b/gi, "健康小助手")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/[ \t]{2,}/g, " ")
+        .trim();
+    }
+
+    function tryParseJsonObject(text) {
+      if (!text) return null;
+      const raw = String(text).trim();
+      if (!raw) return null;
+
+      const candidates = [raw];
+      const block = raw.match(/\{[\s\S]*\}/);
+      if (block && block[0]) candidates.push(block[0]);
+      if (/(suggested_label|risk_level|reason|advice)/i.test(raw) && !raw.includes("{") && !raw.includes("}")) {
+        candidates.push(`{${raw.replace(/^[,\s]+|[,\s]+$/g, "")}}`);
+      }
+
+      for (const c of candidates) {
+        for (const trial of [c, c.replace(/'/g, '"')]) {
+          try {
+            const obj = JSON.parse(trial);
+            if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+          } catch (_) {
+            // ignore parse failure
+          }
+        }
+      }
+      return null;
+    }
+
+    function normalizeAssistFields(assist) {
+      let code = String(assist?.suggested_label || "").trim().toUpperCase();
+      let reason = sanitizeText(assist?.reason || "");
+      let advice = sanitizeText(assist?.advice || "");
+      const merged = `${assist?.reason || ""}\n${assist?.advice || ""}`;
+      const parsed = tryParseJsonObject(merged);
+      if (parsed) {
+        if (parsed.suggested_label) code = String(parsed.suggested_label).trim().toUpperCase();
+        if (parsed.reason) reason = sanitizeText(parsed.reason);
+        if (parsed.advice) advice = sanitizeText(parsed.advice);
+      }
+      if (!code) code = "UNCERTAIN";
+      if (!reason || /(suggested_label|risk_level|\"reason\"|\"advice\")/i.test(reason)) {
+        reason = "复核信息暂不完整，建议结合本地结果并在安静环境复测。";
+      }
+      if (!advice || /(suggested_label|risk_level|\"reason\"|\"advice\")/i.test(advice)) {
+        advice = "请把收音设备放在图中 M 处（二尖瓣区），连续录制 5-10 秒后再分析。";
+      } else if (!/(M\s*处|二尖瓣区)/i.test(advice)) {
+        advice = `${advice} 请把收音设备放在图中 M 处（二尖瓣区）后再复测。`;
+      }
+      return { code, reason, advice };
+    }
+
+    function getHistory() {
+      const raw = localStorage.getItem("heart_history") || "[]";
+      try { return JSON.parse(raw); } catch { return []; }
+    }
+
+    function saveHistory(item) {
+      const list = getHistory();
+      list.unshift(item);
+      localStorage.setItem("heart_history", JSON.stringify(list.slice(0, 30)));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.setItem("heart_history", "[]");
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      recordCountLabel.textContent = String(list.length);
+      lastResultLabel.textContent = list[0]?.status_label || "暂无";
+      historyList.innerHTML = "";
+      if (!list.length) {
+        historyList.innerHTML = '<div class="text-sm text-slate-500">暂无历史记录</div>';
+        return;
+      }
+      list.slice(0, 4).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "rounded-xl bg-white/75 px-3 py-2 border border-white flex items-center justify-between";
+        row.innerHTML =
+          `<div><p class="font-medium">${item.status_label || "未知"}</p><p class="text-xs text-slate-500">${new Date(item.time).toLocaleString()}</p></div>` +
+          `<div class="text-right"><p class="text-sm font-semibold text-primary">${((item.confidence || 0) * 100).toFixed(1)}%</p><p class="text-xs text-slate-500">${item.metrics?.bpm_estimate || "--"} BPM</p></div>`;
+        historyList.appendChild(row);
+      });
+    }
+
+    function setAudioBlob(blob, filename = "heart_sound.webm") {
+      selectedBlob = blob;
+      selectedFileName = filename;
+      audioPreview.src = URL.createObjectURL(blob);
+      audioPreview.classList.remove("hidden");
+      analyzeBtn.disabled = false;
+      analyzeBtn.classList.remove("bg-slate-300");
+      analyzeBtn.classList.add("bg-gradient-to-r", "from-primary", "to-[#4b8eff]", "shadow-soft");
+      statusChip.textContent = `文件已就绪：${filename}`;
+    }
+
+    function clearSelectedMedia() {
+      selectedBlob = null;
+      selectedFileName = "heart_sound.webm";
+      fileInput.value = "";
+      audioPreview.pause();
+      audioPreview.removeAttribute("src");
+      audioPreview.load();
+      audioPreview.classList.add("hidden");
+      analyzeBtn.disabled = true;
+      analyzeBtn.classList.remove("bg-gradient-to-r", "from-primary", "to-[#4b8eff]", "shadow-soft");
+      analyzeBtn.classList.add("bg-slate-300");
+      statusChip.textContent = "请先录音或上传文件";
+    }
+
+    function renderResult(data) {
+      currentResult = data;
+      document.getElementById("resultTitle").textContent = data.status_label || "分析结果";
+      document.getElementById("resultConfidence").textContent = `置信度 ${(Number(data.confidence || 0) * 100).toFixed(1)}%`;
+      document.getElementById("metricBpm").textContent = String(data.metrics?.bpm_estimate ?? "--");
+      document.getElementById("metricDuration").textContent = `${data.metrics?.duration_sec ?? "--"}s`;
+      document.getElementById("metricQuality").textContent = qualityText(Number(data.metrics?.quality_score ?? 0));
+      document.getElementById("resultIcon").textContent = (data.status_label === "心律正常") ? "favorite" : "warning";
+      spectrogramImg.src = `${data.spectrogram_url}?t=${Date.now()}`;
+
+      document.getElementById("aiSummary").textContent = sanitizeText(data.ai_summary || "健康小助手暂无云端解读，已展示本地分析建议。");
+      document.getElementById("fusionNote").textContent = sanitizeText(data.fusion_note || "");
+
+      const assist = data.llm_assist || {};
+      const assistView = normalizeAssistFields(assist);
+      document.getElementById("llmAssistLabel").textContent = `建议类别：${assistLabelText(assistView.code)}`;
+      document.getElementById("llmAssistReason").textContent = `判断依据：${assistView.reason}`;
+      document.getElementById("llmAssistAdvice").textContent = `建议：${assistView.advice}`;
+
+      const findingsList = document.getElementById("findingsList");
+      findingsList.innerHTML = "";
+      (data.findings || []).forEach(item => {
+        const el = document.createElement("div");
+        el.className = "rounded-xl bg-white/75 px-3 py-2 border border-white flex items-center justify-between";
+        el.innerHTML = `<span class="text-sm">${item.name || "-"}</span><span class="text-xs ${item.ok ? "text-emerald-600" : "text-amber-600"}">${item.value || "-"}</span>`;
+        findingsList.appendChild(el);
+      });
+
+      const recommendationList = document.getElementById("recommendationList");
+      recommendationList.innerHTML = "";
+      (data.recommendations || []).forEach((r, i) => {
+        const p = document.createElement("p");
+        p.textContent = `${i + 1}. ${sanitizeText(r)}`;
+        recommendationList.appendChild(p);
+      });
+    }
+
+    async function analyzeAudio(blob) {
+      statusChip.textContent = "正在分析...";
+      showView("analyzing");
+      let p = 8;
+      progressText.textContent = `${p}%`;
+      const timer = setInterval(() => {
+        p = Math.min(95, p + 5);
+        progressText.textContent = `${p}%`;
+      }, 160);
+      try {
+        const fd = new FormData();
+        fd.append("audio", blob, selectedFileName);
+        fd.append("mode", sensitiveToggle.checked ? "sensitive" : "normal");
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "分析失败" }));
+          throw new Error(err.detail || "分析失败");
+        }
+        const data = await res.json();
+        clearInterval(timer);
+        progressText.textContent = "100%";
+        renderResult(data);
+        saveHistory({ ...data, time: Date.now() });
+        statusChip.textContent = "分析完成";
+        showView("result");
+      } catch (e) {
+        clearInterval(timer);
+        alert(e.message || "分析失败");
+        statusChip.textContent = "分析失败";
+        showView("record");
+      }
+    }
+
+    function appendChat(role, text) {
+      const row = document.createElement("div");
+      row.className = `flex ${role === "user" ? "justify-end" : "justify-start"}`;
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "max-w-[85%] rounded-2xl rounded-br-md px-3 py-2 bg-primary text-white text-sm whitespace-pre-line"
+        : "max-w-[88%] rounded-2xl rounded-bl-md px-3 py-2 bg-white border border-blue-100 text-sm text-slate-700 whitespace-pre-line";
+      bubble.textContent = sanitizeText(text);
+      row.appendChild(bubble);
+      chatMessages.appendChild(row);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function appendTyping() {
+      const row = document.createElement("div");
+      row.id = "typingRow";
+      row.className = "flex justify-start";
+      row.innerHTML = `
+        <div class="max-w-[88%] rounded-2xl rounded-bl-md px-3 py-2 bg-white border border-blue-100 text-sm text-slate-700">
+          <div class="flex items-center gap-1">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>`;
+      chatMessages.appendChild(row);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function clearTyping() {
+      document.getElementById("typingRow")?.remove();
+    }
+
+    async function sendChatMessage() {
+      const message = chatInput.value.trim();
+      if (!message || chatSending) return;
+      chatSending = true;
+      chatInput.value = "";
+      appendChat("user", message);
+      appendTyping();
+      try {
+        const context = currentResult ? JSON.stringify({
+          status_label: currentResult.status_label,
+          class_label: currentResult.class_label,
+          confidence: currentResult.confidence,
+          metrics: currentResult.metrics
+        }) : "";
+        const res = await fetch("/api/assistant/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message, context })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ detail: "发送失败" }));
+          throw new Error(err.detail || "发送失败");
+        }
+        const data = await res.json();
+        clearTyping();
+        appendChat("assistant", data.reply || "健康小助手暂时无法回复。");
+      } catch (e) {
+        clearTyping();
+        appendChat("assistant", "健康小助手暂时无法连接，请稍后重试。");
+      } finally {
+        chatSending = false;
+      }
+    }
+
+    function initChat() {
+      chatMessages.innerHTML = "";
+      appendChat("assistant", "你好，我是健康小助手。开始前请先把收音设备放在图中 M 处（二尖瓣区）。你可以问我：\n1. 如何正确放置收音设备\n2. 这次结果怎么理解\n3. 什么时候需要复查");
+    }
+
+    document.getElementById("startDetectBtn").onclick = () => showView("record");
+    document.getElementById("startChatBtn").onclick = () => showView("chat");
+    document.getElementById("goHomeBtn").onclick = () => showView("home");
+    document.getElementById("goChatBtn").onclick = () => showView("chat");
+    document.getElementById("resultGoChatBtn").onclick = () => showView("chat");
+    document.getElementById("newCheckBtn").onclick = () => showView("record");
+    document.getElementById("backHomeBtn").onclick = () => showView("home");
+    document.getElementById("clearHistoryBtn").onclick = clearHistory;
+    document.getElementById("openSpectrogramBtn").onclick = () => {
+      const src = spectrogramImg.getAttribute("src");
+      if (!src) return;
+      document.getElementById("dialogImage").src = src;
+      document.getElementById("imageDialog").showModal();
+    };
+    document.getElementById("imageDialog").onclick = () => document.getElementById("imageDialog").close();
+
+    recordBtn.onclick = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        alert("当前浏览器不支持录音，请改用上传文件。");
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      chunks = [];
+      mediaRecorder.ondataavailable = e => chunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        setAudioBlob(new Blob(chunks, { type: "audio/webm" }), "record.webm");
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      recordBtn.classList.add("hidden");
+      stopBtn.classList.remove("hidden");
+      statusChip.textContent = "正在录音...";
+    };
+
+    stopBtn.onclick = () => {
+      if (!mediaRecorder) return;
+      mediaRecorder.stop();
+      stopBtn.classList.add("hidden");
+      recordBtn.classList.remove("hidden");
+    };
+
+    fileInput.onchange = () => {
+      const f = fileInput.files?.[0];
+      if (f) setAudioBlob(f, f.name || "upload.bin");
+    };
+    clearSelectedBtn.onclick = clearSelectedMedia;
+    analyzeBtn.onclick = () => {
+      if (!selectedBlob) return alert("请先录音或上传文件");
+      analyzeAudio(selectedBlob);
+    };
+
+    chatSendBtn.onclick = sendChatMessage;
+    chatInput.onkeydown = e => {
+      if (e.key === "Enter") sendChatMessage();
+    };
+    document.querySelectorAll(".quick-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        chatInput.value = btn.textContent.trim();
+        sendChatMessage();
+      });
+    });
+
+    // Draggable mascot.
+    const mascot = document.getElementById("mascot");
+    let dragging = false;
+    let moved = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    mascot.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      moved = false;
+      const rect = mascot.getBoundingClientRect();
+      const parentRect = mainRoot.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      mascot.style.left = `${rect.left - parentRect.left}px`;
+      mascot.style.top = `${rect.top - parentRect.top}px`;
+      mascot.style.right = "auto";
+      mascot.style.bottom = "auto";
+      mascot.setPointerCapture(e.pointerId);
+    });
+
+    mascot.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      moved = true;
+      const parentRect = mainRoot.getBoundingClientRect();
+      const maxX = Math.max(4, mainRoot.clientWidth - mascot.offsetWidth - 4);
+      const maxY = Math.max(4, mainRoot.clientHeight - mascot.offsetHeight - 4);
+      const nx = Math.min(maxX, Math.max(4, e.clientX - parentRect.left - offsetX));
+      const ny = Math.min(maxY, Math.max(4, e.clientY - parentRect.top - offsetY));
+      mascot.style.left = `${nx}px`;
+      mascot.style.top = `${ny}px`;
+    });
+
+    mascot.addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      mascot.releasePointerCapture(e.pointerId);
+      if (!moved) showView("chat");
+    });
+
+    // Hide fallback emoji when lottie is ready.
+    const hideMascotFallback = () => mascotFallback?.classList.add("hidden");
+    mascotLottie?.addEventListener("ready", hideMascotFallback);
+    mascotLottie?.addEventListener("load", hideMascotFallback);
+    setTimeout(() => {
+      if (customElements.get("dotlottie-player")) hideMascotFallback();
+    }, 2200);
+
+    // boot
+    renderHistory();
+    initChat();
+    showView("home");
+  </script>
+</body>
+</html>
